@@ -131,7 +131,7 @@ def traefik_host(request):
         docker.network.create("inverseproxy_shared")
     if request.param == "3":
         traefik_container = docker.run(
-            "traefik:v3.1.2",
+            "traefik:v3",
             detach=True,
             privileged=True,
             networks=["inverseproxy_shared"],
@@ -149,7 +149,7 @@ def traefik_host(request):
         )
     elif request.param == "2":
         traefik_container = docker.run(
-            "traefik:v2.4",
+            "traefik:v2",
             detach=True,
             privileged=True,
             networks=["inverseproxy_shared"],
@@ -167,7 +167,7 @@ def traefik_host(request):
         )
     else:
         traefik_container = docker.run(
-            "traefik:v1.7",
+            "traefik:v1",
             detach=True,
             privileged=True,
             networks=["inverseproxy_shared"],
