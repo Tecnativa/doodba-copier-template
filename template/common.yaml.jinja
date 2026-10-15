@@ -7,6 +7,8 @@ services:
   odoo:
     {%- if odoo_oci_image %}
     image: {{ odoo_oci_image }}:{{ macros.version_minor(odoo_version) }}
+    {%- else %}
+    image: doodba-downstream:{{ odoo_version }}
     {%- endif %}
     build:
       context: ./odoo
