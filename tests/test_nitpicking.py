@@ -8,11 +8,12 @@ import pytest
 import yaml
 from copier import run_copy
 from plumbum import ProcessExecutionError, local
-from plumbum.cmd import git, invoke, pre_commit
+from plumbum.cmd import git, invoke
 from python_on_whales import DockerClient
 
 from .conftest import (
     DEFAULT_ODOO_VERSION,
+    PRE_COMMIT_CMD,
     build_file_tree,
     generate_test_addon,
 )
@@ -168,7 +169,7 @@ def test_cidr_whitelist_rules(
     key = f"test-cidr-whitelist-{supported_odoo_version:.1f}".replace(".", "-")
 
     git("add", "prod.yaml", "test.yaml")
-    pre_commit("run", "-a", retcode=None)
+    local[PRE_COMMIT_CMD]("run", "-a", retcode=None)
     dc_prod = DockerClient(compose_files=["prod.yaml"])
     dc_test = DockerClient(compose_files=["test.yaml"])
     prod_config = dc_prod.compose.config()
@@ -307,7 +308,7 @@ def test_dotdocker_ignore_content(single_project_path: Path, cloned_template: Pa
         unsafe=True,
     )
     git("add", ".")
-    local["pre-commit"]("run", "--all-files", "--show-diff-on-failure", retcode=1)
+    local[PRE_COMMIT_CMD]("run", "--all-files", "--show-diff-on-failure", retcode=1)
     git("commit", "-am", "Hello World")
     (single_project_path / ".docker" / "some-file").touch()
     assert not git("status", "--porcelain")
@@ -448,7 +449,7 @@ def test_pre_commit_in_subproject(
             pre_commit_config = yaml.safe_load(fd.read())
         assert "^odoo/custom/src/private/test_module/|" in pre_commit_config["exclude"]
         # Make sure uninstallable addon was ignored by pre-commit
-        pre_commit("run", "-a")
+        local[PRE_COMMIT_CMD]("run", "-a")
         assert "test_module" not in git("status", "--porcelain")
     # It should still fail for installable addon with bad manifest
     with local.cwd(single_project_path / "odoo" / "custom" / "src" / "private"):
