@@ -5,12 +5,14 @@ and are related to the maintenance of this template project, not the child
 projects generated with it.
 """
 
+import shutil
 from pathlib import Path
 
 from invoke import task
 
 TEMPLATE_ROOT = Path(__file__).parent.resolve()
 ESSENTIALS = ("git", "python3", "uv")
+PRE_COMMIT_CMD = shutil.which("prek") or shutil.which("pre-commit")
 
 
 @task
@@ -33,7 +35,7 @@ def develop(c):
         c.run("git submodule update --init --checkout --recursive")
         # Use uv to set up development environment in a local venv
         c.run("uv sync")
-        c.run("uv run pre-commit install")
+        c.run(f"{PRE_COMMIT_CMD} install --force")
 
 
 @task(develop)
@@ -44,7 +46,7 @@ def lint(c, verbose=False):
         flags.append("--verbose")
     flags = " ".join(flags)
     with c.cd(str(TEMPLATE_ROOT)):
-        c.run(f"uv run pre-commit run {flags}")
+        c.run(f"{PRE_COMMIT_CMD} run {flags}")
 
 
 @task(develop)
