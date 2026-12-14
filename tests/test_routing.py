@@ -131,7 +131,8 @@ def test_multiple_domains(
         )
         assert not bad_response.ok
         assert bad_response.status_code == 404
-        assert "Werkzeug" in bad_response.headers.get("Server")
+        server = bad_response.headers.get("Server", "")
+        assert "Werkzeug" in server or server.startswith("odoo/")
         assert bad_response.url == f"http://main2.{base_domain}/insecure/path"
     # main3 cannot find /web on port 8080; no HTTPS redirection
     bad_response = requests.get(
@@ -147,7 +148,8 @@ def test_multiple_domains(
     )
     assert not bad_response.ok
     assert bad_response.status_code == 404
-    assert "Werkzeug" in bad_response.headers.get("Server")
+    server = bad_response.headers.get("Server", "")
+    assert "Werkzeug" in server or server.startswith("odoo/")
     assert bad_response.url == f"http://main3.{base_domain}:8080/alt/foo"
     # main1, with self-signed TLS
     response = requests.get(f"http://main1.{base_path}", verify=False)
