@@ -105,6 +105,16 @@ _migrations:
       - "{{ _copier_conf.answers_file }}"
       - postgres_exposed_mtls
       - postgres_exposed_tls_passthrough
+  - version: v10.2.0
+    when: "{{ _stage == 'before' }}"
+    command:
+      - "{{ _copier_python }}"
+      - "{{ _copier_conf.src_path }}/migrations/change_default.py"
+      - "{{ _copier_conf.dst_path }}"
+      - "{{ _copier_conf.answers_file }}"
+      - paths_with_crawlers
+      - --add-new-items
+      - --remove-old-items
 pg_per_odoo:
   when: False
   type: yaml
@@ -870,7 +880,7 @@ paths_with_crawlers:
   type: yaml
   multiline: true
   default:
-    - /web/image/website
+    - /web/image
   help: >-
     Tell me the list of paths which where you want to allow crawlers and might get
     blocked by the `paths_without_crawlers` setting.
