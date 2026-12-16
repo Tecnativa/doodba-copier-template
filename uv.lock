@@ -395,7 +395,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "copier", specifier = ">=9" },
+    { name = "copier", specifier = ">=9.3.0" },
     { name = "plumbum", specifier = ">=1.8.2" },
 ]
 
