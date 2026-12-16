@@ -90,14 +90,12 @@ _migrations:
   - version: v9.6.0
     when: "{{ _stage == 'before' }}"
     command:
-      - invoke
-      - --search-root={{ _copier_conf.src_path }}
-      - --collection=migrations
-      - add-new-domains
+      - "{{ _copier_python }}"
+      - "{{ _copier_conf.src_path }}/migrations/change_default.py"
       - "{{ _copier_conf.dst_path }}"
       - "{{ _copier_conf.answers_file }}"
-      - "9.6.0"
-      - "--varname=whitelisted_hosts_test"
+      - whitelisted_hosts_test
+      - --add-new-items
 pg_per_odoo:
   when: False
   type: yaml
