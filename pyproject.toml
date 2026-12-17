@@ -5,7 +5,7 @@ description = "Copier template to maintain Doodba integration projects"
 authors = [{ name = "Jairo Llopis", email = "jairo.llopis@tecnativa.com" }]
 requires-python = ">=3.9,<4"
 license = "BSL-1.0"
-dependencies = ["copier>=9", "plumbum>=1.8.2"]
+dependencies = ["copier>=9.3.0", "plumbum>=1.8.2"]
 
 [dependency-groups]
 dev = [

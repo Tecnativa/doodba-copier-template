@@ -2,7 +2,7 @@
 _templates_suffix: .jinja
 _subdirectory: template
 # Other Copier configurations
-_min_copier_version: "9"
+_min_copier_version: "9.3.0"
 _exclude:
   - /**.pyc
   - /**.pyo
@@ -21,80 +21,100 @@ _tasks:
 
 _migrations:
   - version: v1.0.0
-    after:
-      - - invoke
-        - --search-root={{ _copier_conf.src_path }}
-        - --collection=migrations
-        - from-doodba-scaffolding-to-copier
+    command:
+      - invoke
+      - --search-root={{ _copier_conf.src_path }}
+      - --collection=migrations
+      - from-doodba-scaffolding-to-copier
   - version: v1.5.2
-    after:
-      - - invoke
-        - --search-root={{ _copier_conf.src_path }}
-        - --collection=migrations
-        - remove-odoo-auto-folder
+    command:
+      - invoke
+      - --search-root={{ _copier_conf.src_path }}
+      - --collection=migrations
+      - remove-odoo-auto-folder
   - version: v1.5.3
-    after:
-      - - invoke
-        - --search-root={{ _copier_conf.src_path }}
-        - --collection=migrations
-        - remove-odoo-auto-folder
+    command:
+      - invoke
+      - --search-root={{ _copier_conf.src_path }}
+      - --collection=migrations
+      - remove-odoo-auto-folder
   - version: v2.0.0a0
-    before:
-      - - invoke
-        - --search-root={{ _copier_conf.src_path }}
-        - --collection=migrations
-        - update-domains-structure
-        - "{{ _copier_conf.dst_path }}"
-        - "{{ _copier_conf.answers_file }}"
+    when: "{{ _stage == 'before' }}"
+    command:
+      - invoke
+      - --search-root={{ _copier_conf.src_path }}
+      - --collection=migrations
+      - update-domains-structure
+      - "{{ _copier_conf.dst_path }}"
+      - "{{ _copier_conf.answers_file }}"
   - version: v2.1.1a0
-    after:
-      - - invoke
-        - --search-root={{ _copier_conf.src_path }}
-        - --collection=migrations
-        - remove-vscode-launch-and-tasks
-        - "{{ _copier_conf.dst_path }}"
+    command:
+      - invoke
+      - --search-root={{ _copier_conf.src_path }}
+      - --collection=migrations
+      - remove-vscode-launch-and-tasks
+      - "{{ _copier_conf.dst_path }}"
   - version: v2.7.0a4
-    after:
-      - - invoke
-        - --search-root={{ _copier_conf.src_path }}
-        - --collection=migrations
-        - remove-vscode-settings
-        - "{{ _copier_conf.dst_path }}"
+    command:
+      - invoke
+      - --search-root={{ _copier_conf.src_path }}
+      - --collection=migrations
+      - remove-vscode-settings
+      - "{{ _copier_conf.dst_path }}"
   - version: v3.0.1
-    before: &update_no_license
-      - - invoke
-        - --search-root={{ _copier_conf.src_path }}
-        - --collection=migrations
-        - update-no-license
-        - "{{ _copier_conf.dst_path }}"
-        - "{{ _copier_conf.answers_file }}"
-    after: *update_no_license
+    when: true
+    command:
+      - invoke
+      - --search-root={{ _copier_conf.src_path }}
+      - --collection=migrations
+      - update-no-license
+      - "{{ _copier_conf.dst_path }}"
+      - "{{ _copier_conf.answers_file }}"
   - version: v4.0.0a0
-    after:
-      - - invoke
-        - --search-root={{ _copier_conf.src_path }}
-        - --collection=migrations
-        - db-filter-prefix-default
-        - "{{ _copier_conf.dst_path }}"
-        - "{{ _copier_conf.answers_file }}"
+    command:
+      - invoke
+      - --search-root={{ _copier_conf.src_path }}
+      - --collection=migrations
+      - db-filter-prefix-default
+      - "{{ _copier_conf.dst_path }}"
+      - "{{ _copier_conf.answers_file }}"
   - version: v9.2.1
-    before:
-      - - invoke
-        - --search-root={{ _copier_conf.src_path }}
-        - --collection=migrations
-        - migrate-to-new-proxy
-        - "{{ _copier_conf.dst_path }}"
-        - "{{ _copier_conf.answers_file }}"
+    when: "{{ _stage == 'before' }}"
+    command:
+      - invoke
+      - --search-root={{ _copier_conf.src_path }}
+      - --collection=migrations
+      - migrate-to-new-proxy
+      - "{{ _copier_conf.dst_path }}"
+      - "{{ _copier_conf.answers_file }}"
   - version: v9.6.0
-    before:
-      - - invoke
-        - --search-root={{ _copier_conf.src_path }}
-        - --collection=migrations
-        - add-new-domains
-        - "{{ _copier_conf.dst_path }}"
-        - "{{ _copier_conf.answers_file }}"
-        - "9.6.0"
-        - "--varname=whitelisted_hosts_test"
+    when: "{{ _stage == 'before' }}"
+    command:
+      - "{{ _copier_python }}"
+      - "{{ _copier_conf.src_path }}/migrations/change_default.py"
+      - "{{ _copier_conf.dst_path }}"
+      - "{{ _copier_conf.answers_file }}"
+      - whitelisted_hosts_test
+      - --add-new-items
+  - version: v10.1.0
+    when: "{{ _stage == 'before' }}"
+    command:
+      - "{{ _copier_python }}"
+      - "{{ _copier_conf.src_path }}/migrations/rename_question.py"
+      - "{{ _copier_conf.dst_path }}"
+      - "{{ _copier_conf.answers_file }}"
+      - postgres_exposed_mtls
+      - postgres_exposed_tls_passthrough
+  - version: v10.2.0
+    when: "{{ _stage == 'before' }}"
+    command:
+      - "{{ _copier_python }}"
+      - "{{ _copier_conf.src_path }}/migrations/change_default.py"
+      - "{{ _copier_conf.dst_path }}"
+      - "{{ _copier_conf.answers_file }}"
+      - paths_with_crawlers
+      - --add-new-items
+      - --remove-old-items
 pg_per_odoo:
   when: False
   type: yaml
@@ -860,7 +880,7 @@ paths_with_crawlers:
   type: yaml
   multiline: true
   default:
-    - /web/image/website
+    - /web/image
   help: >-
     Tell me the list of paths which where you want to allow crawlers and might get
     blocked by the `paths_without_crawlers` setting.
