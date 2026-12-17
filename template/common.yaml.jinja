@@ -64,6 +64,9 @@ services:
       {%- endif %}
       CONF_EXTRA: |
         work_mem = 512MB
+        {%- if postgres_version|int > 11 %}
+        jit = off
+        {%- endif %}
     volumes:
       - db:/var/lib/postgresql/data
     healthcheck:
