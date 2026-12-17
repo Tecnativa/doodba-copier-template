@@ -96,6 +96,15 @@ _migrations:
       - "{{ _copier_conf.answers_file }}"
       - whitelisted_hosts_test
       - --add-new-items
+  - version: v10.1.0
+    when: "{{ _stage == 'before' }}"
+    command:
+      - "{{ _copier_python }}"
+      - "{{ _copier_conf.src_path }}/migrations/rename_question.py"
+      - "{{ _copier_conf.dst_path }}"
+      - "{{ _copier_conf.answers_file }}"
+      - postgres_exposed_mtls
+      - postgres_exposed_tls_passthrough
 pg_per_odoo:
   when: False
   type: yaml
