@@ -45,7 +45,8 @@ This project itself is just the template, but you need to install these tools to
 - [git](https://git-scm.com/) 2.24 or newer
 - [invoke](https://www.pyinvoke.org/) installed in Python 3.8.1+ (and the binary must be
   called `invoke` — beware if your distro installs it as `invoke3` or similar).
-- [pre-commit](https://pre-commit.com/)
+- [prek](https://prek.j178.dev/) (recommended) or [pre-commit](https://pre-commit.com/).
+  If both are installed, `prek` is used.
 - [python](https://www.python.org/) 3.8.1+
 - [venv](https://docs.python.org/3/library/venv.html)
 
@@ -56,7 +57,7 @@ way to install Python CLI apps is [pipx](https://pipxproject.github.io/pipx/):
 python3 -m pip install --break-system-packages --user pipx
 pipx install copier
 pipx install invoke
-pipx install pre-commit
+pipx install prek # Or: pipx install pre-commit
 pipx ensurepath
 ```
 

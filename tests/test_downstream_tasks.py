@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 from plumbum import ProcessExecutionError, local
-from plumbum.cmd import invoke
+from plumbum.cmd import git, invoke
 from python_on_whales import DockerClient
 from python_on_whales.exceptions import DockerException
 
@@ -193,7 +193,8 @@ class TestDoodbaTasks(SharedTemplate):
         # Test normal call
         print(stdout)
         assert "Reinitialized existing Git repository" in stdout
-        assert "pre-commit installed" in stdout
+        with local.cwd(shared_project):
+            git("hook", "list", "pre-commit")
         invoke("start")
         # Test "--debugpy and wait time call
         invoke_stop(shared_project)

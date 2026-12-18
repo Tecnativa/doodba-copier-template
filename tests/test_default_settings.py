@@ -6,7 +6,7 @@ from plumbum import local
 from plumbum.cmd import git, invoke
 from python_on_whales import DockerClient
 
-from .conftest import SharedTemplate
+from .conftest import PRE_COMMIT_CMD, SharedTemplate
 
 
 class TestDefaultSettings(SharedTemplate):
@@ -21,7 +21,7 @@ class TestDefaultSettings(SharedTemplate):
         Path(shared_project, "odoo", "auto", "addons").rmdir()
         Path(shared_project, "odoo", "auto").rmdir()
         git("add", ".")
-        local["pre-commit"]("run", "--all-files", "--show-diff-on-failure", retcode=1)
+        local[PRE_COMMIT_CMD]("run", "--all-files", "--show-diff-on-failure", retcode=1)
         git("commit", "-am", "Hello World")
         # Assert all compose files are valid
         for filename in ["prod.yaml", "test.yaml", "devel.yaml", "migration.yaml"]:
@@ -53,6 +53,6 @@ class TestDefaultSettings(SharedTemplate):
             shared_project / "odoo" / "custom" / "src" / "server-tools" / ".git"
         )
         assert server_tools_git.is_dir()
-        assert (
-            server_tools_git / "hooks" / "pre-commit"
-        ).is_file() == pre_commit_present
+        # Exits with 1 if Git has no pre-commit hook, whichever tool installed it
+        with local.cwd(server_tools_git.parent):
+            git("hook", "list", "pre-commit", retcode=0 if pre_commit_present else 1)
