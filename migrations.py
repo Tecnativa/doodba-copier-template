@@ -235,3 +235,52 @@ def migrate_to_new_proxy(c, dst_path, answers_rel_path):
     ]
     devel_compose.write_text(yaml.safe_dump(devel_data))
     test_compose.write_text(yaml.safe_dump(test_data))
+
+
+@task
+def postgres_18_pgdata_volume(c, dst_path, answers_rel_path):
+    """Use official PostgreSQL 18+ PGDATA and VOLUME paths in common.yaml."""
+    answers_path = Path(dst_path, answers_rel_path)
+    answers_yaml = yaml.safe_load(answers_path.read_text())
+    postgres_version = answers_yaml.get("postgres_version")
+    if not postgres_version or float(postgres_version) < 18:
+        return
+    common_path = Path(dst_path, "common.yaml")
+    common_path.write_text(
+        common_path.read_text()
+        .replace(
+            'PGDATA: "/var/lib/postgresql/data"',
+            f'PGDATA: "/var/lib/postgresql/{postgres_version}/docker"',
+        )
+        .replace(
+            "      - db:/var/lib/postgresql/data",
+            "      - db:/var/lib/postgresql",
+        )
+    )
+    script_name = "migrate-pgdata-volume.sh"
+    script_dst = Path(dst_path, script_name)
+    shutil.copy2(
+        Path(__file__).parent / "migrations" / "postgres_18_pgdata_volume.sh",
+        script_dst,
+    )
+    banner = "*" * 72
+    y, c, r = "\033[93m", "\033[96m", "\033[0m"
+    print(
+        f"{y}\n{banner}\n"
+        "WARNING: PostgreSQL 18+ data directory layout changed!\n"
+        f"{banner}\n"
+        "\n"
+        f"See {r}https://github.com/docker-library/postgres/pull/1259{y} for details.\n"
+        "\n"
+        f"common.yaml now mounts {c}db{y} at {c}/var/lib/postgresql{y} with\n"
+        f"{c}PGDATA=/var/lib/postgresql/{postgres_version}/docker{y}.\n"
+        "\n"
+        "If this project already had a PostgreSQL 18+ database on the old\n"
+        f"{c}/var/lib/postgresql/data{y} mount, DO NOT start the project yet.\n"
+        "The named volume is kept, but cluster files must be moved into\n"
+        f"{c}{postgres_version}/docker/{y} inside that volume.\n"
+        f"down this project and run {c}./{script_name}{y}, then up -d.\n"
+        f"Repeat in prod/test with {c}COMPOSE_FILE=prod.yaml{y}/{c}test.yaml{y}\n"
+        "\n"
+        f"{banner}\n{r}"
+    )
