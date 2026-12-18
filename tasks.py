@@ -33,7 +33,7 @@ def develop(c):
         c.run("git submodule update --init --checkout --recursive")
         # Use uv to set up development environment in a local venv
         c.run("uv sync")
-        c.run("uv run pre-commit install")
+        c.run("uv run prek install --force")
 
 
 @task(develop)
@@ -44,7 +44,7 @@ def lint(c, verbose=False):
         flags.append("--verbose")
     flags = " ".join(flags)
     with c.cd(str(TEMPLATE_ROOT)):
-        c.run(f"uv run pre-commit run {flags}")
+        c.run(f"uv run prek run {flags}")
 
 
 @task(develop)

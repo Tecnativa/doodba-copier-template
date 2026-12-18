@@ -3,9 +3,21 @@ updates:
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: daily
+      interval: weekly
+      day: monday
+      time: "10:00"
+      timezone: Europe/Madrid
+    groups:
+      github-actions:
+        patterns: ["*"]
 
-  - package-ecosystem: pip
+  - package-ecosystem: uv
     directory: "/"
     schedule:
-      interval: daily
+      interval: weekly
+      day: monday
+      time: "10:00"
+      timezone: Europe/Madrid
+    groups:
+      uv:
+        patterns: ["*"]

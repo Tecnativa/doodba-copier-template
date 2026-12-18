@@ -50,8 +50,8 @@ make sure you have installed the essential dependencies:
 
 - [git](https://git-scm.com/)
 - [invoke](https://www.pyinvoke.org/)
-- [poetry](https://python-poetry.org/)
-- [python](https://www.python.org/) 3.6+
+- [python](https://www.python.org/) 3.9+
+- [uv](https://docs.astral.sh/uv/)
 
 Then, execute:
 
@@ -69,9 +69,9 @@ Once you did the steps above, it will be good for you to know that our basic bui
 blocks here are:
 
 - [copier](https://github.com/pykong/copier)
-- [poetry](https://python-poetry.org/)
-- [pre-commit](https://pre-commit.com/)
+- [prek](https://prek.j178.dev/)
 - [pytest](https://docs.pytest.org/)
+- [uv](https://docs.astral.sh/uv/)
 
 ### Open a Pull Request
 
