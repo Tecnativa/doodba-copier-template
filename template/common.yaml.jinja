@@ -48,13 +48,20 @@ services:
       traefik.port: "8069"
     {%- endif %}
   {% if postgres_version -%}
+  {%- if postgres_version|int >= 18 %}
+  {%- set pgdata = "/var/lib/postgresql/" ~ postgres_version ~ "/docker" %}
+  {%- set pgvolume = "/var/lib/postgresql" %}
+  {%- else %}
+  {%- set pgdata = "/var/lib/postgresql/data" %}
+  {%- set pgvolume = "/var/lib/postgresql/data" %}
+  {%- endif %}
   db:
     image: ghcr.io/tecnativa/postgres-autoconf:{{ postgres_version }}-alpine
     shm_size: 4gb
     environment:
       POSTGRES_DB: *dbname
       POSTGRES_USER: *dbuser
-      PGDATA: "/var/lib/postgresql/data"
+      PGDATA: "{{ pgdata }}"
       {%- if postgres_exposed %}
       {%- if postgres_exposed_enable_password %}
       WAN_AUTH_METHOD: scram-sha-256
@@ -65,7 +72,7 @@ services:
       CONF_EXTRA: |
         work_mem = 512MB
     volumes:
-      - db:/var/lib/postgresql/data
+      - db:{{ pgvolume }}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -q -d $$POSTGRES_DB -U $$POSTGRES_USER"]
       interval: 30s
