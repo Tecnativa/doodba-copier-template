@@ -115,6 +115,16 @@ _migrations:
       - paths_with_crawlers
       - --add-new-items
       - --remove-old-items
+
+  - version: v10.3.1
+    command:
+      - invoke
+      - --search-root={{ _copier_conf.src_path }}
+      - --collection=migrations
+      - postgres-18-pgdata-volume
+      - "{{ _copier_conf.dst_path }}"
+      - "{{ _copier_conf.answers_file }}"
+
 pg_per_odoo:
   when: False
   type: yaml
