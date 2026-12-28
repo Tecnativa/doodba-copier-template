@@ -92,15 +92,23 @@ services:
     cap_add:
       - SYS_PTRACE
     environment:
-      DEFAULT_RELAY_HOST: "[{{ smtp_relay_host }}]:{{ smtp_relay_port }}"
-      {%- if smtp_relay_version|float < 11.0 %}
+      {%- set smtp_relay_float = 999.0 if smtp_relay_version == "latest" else smtp_relay_version.split(".")[:2] | join(".") | float %}
+      {%- if smtp_relay_float < 11.0 %}
       DMS_DEBUG: 0
       {%- else %}
       LOG_LEVEL: info
       {%- endif %}
-      ENABLE_SRS: 1
+      {%- if smtp_relay_float < 14.0 %}
       ONE_DIR: 1
+      {%- endif %}
+      {%- if smtp_relay_float < 18.0 %}
       PERMIT_DOCKER: connected-networks
+      {%- else %}
+      DMS_TRUSTED_NETWORKS: subnet
+      {%- endif %}
+      DEFAULT_RELAY_HOST: "[{{ smtp_relay_host }}]:{{ smtp_relay_port }}"
+      ENABLE_RSPAMD: 0
+      ENABLE_SRS: 1
       POSTFIX_INET_PROTOCOLS: ipv4
       POSTFIX_MESSAGE_SIZE_LIMIT: 52428800 # 50 MiB
       RELAY_HOST: "{{ smtp_relay_host }}"
